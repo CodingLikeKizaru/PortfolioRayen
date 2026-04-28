@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GRIT — Manifesto / Notre Histoire</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink:    #242223;
+      --paper:  #000000;
+      --cream:  #13071f8c;
+      --aged:   #ffffff;
+      --purple: #3d1f6e;
+      --violet: #6b35c8;
+      --red:    #352a2a;
+      --ochre:  #e9a43e;
+      --muted:  #7a6e5f;
+      --head:   'Anton', sans-serif;
+      --serif:  'DM Serif Display', serif;
+      --mono:   'IBM Plex Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--mono);
+      background: var(--paper);
+      color: var(--aged);
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN PAPIER ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+      opacity: .55;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.12'/%3E%3C/svg%3E");
+      background-size: 256px;
+      mix-blend-mode: multiply;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--paper); }
+    ::-webkit-scrollbar-thumb { background: var(--purple); }
+
+    /* ══ NAV ══ */
+    nav {
+      position: sticky; top: 0; z-index: 500;
+      background: var(--ink); color: var(--paper);
+      display: grid; grid-template-columns: 1fr auto 1fr;
+      align-items: center; padding: 0 4vw;
+      border-bottom: 3px solid var(--purple);
+    }
+    .nav-left {
+      font-family: var(--mono); font-size: .62rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--aged); display: flex; gap: 2rem; padding: .9rem 0;
+    }
+    .nav-left a { color: var(--aged); text-decoration: none; transition: color .2s; }
+    .nav-left a:hover { color: var(--ochre); }
+    .nav-logo-wrap { text-align: center; padding: .6rem 2rem; border-left: 1px solid rgba(255,255,255,.1); border-right: 1px solid rgba(255,255,255,.1); }
+    .nav-logo {
+      font-family: var(--head); font-size: 2.2rem;
+      letter-spacing: .22em; color: var(--aged);
+      text-decoration: none; line-height: 1; display: block;
+    }
+    .nav-logo-tagline { font-family: var(--mono); font-size: .42rem; letter-spacing: .3em; color: rgba(240,235,226,.35); display: block; margin-top: 1px; }
+    .nav-right {
+      display: flex; justify-content: flex-end; align-items: center; gap: 1.5rem;
+      font-family: var(--mono); font-size: .62rem;
+      letter-spacing: .1em; text-transform: uppercase;
+    }
+    .nav-cta {
+      background: var(--violet); color: var(--aged);
+      padding: .5rem 1.2rem; text-decoration: none;
+      font-size: .6rem; letter-spacing: .14em; transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--purple); }
+
+    /* ══ HERO MANIFESTO ══ */
+    #mf-hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      position: relative; overflow: hidden;
+      border-bottom: 2px solid var(--purple);
+    }
+
+    .mf-hero-band {
+      background: var(--purple); color: var(--aged);
+      display: flex; justify-content: space-between; align-items: center;
+      padding: .4rem 4vw;
+      font-family: var(--mono); font-size: .55rem; letter-spacing: .2em; text-transform: uppercase;
+    }
+
+    /* Fond : grande typo décorative */
+    .mf-hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .mf-hero-bg-word {
+      font-family: var(--head);
+      font-size: clamp(14rem, 28vw, 30rem);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(107,53,200,.09);
+      letter-spacing: .06em;
+      user-select: none;
+      animation: breathe 8s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%,100% { opacity: .5; transform: scale(1); }
+      50% { opacity: .8; transform: scale(1.015); }
+    }
+
+    /* Lignes de scan horizontales */
+    .mf-hero-lines {
+      position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg, transparent, transparent 60px,
+        rgba(107,53,200,.03) 60px, rgba(107,53,200,.03) 61px
+      );
+    }
+
+    .mf-hero-content {
+      position: relative; z-index: 2;
+      display: grid; grid-template-columns: 1fr 1fr;
+      padding: 5rem 4vw 3rem;
+      gap: 4rem; align-items: end;
+    }
+
+    .mf-hero-left {}
+
+    .mf-eyebrow {
+      font-family: var(--mono); font-size: .58rem;
+      letter-spacing: .28em; text-transform: uppercase;
+      color: var(--ochre); margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: .8rem;
+    }
+    .mf-eyebrow::before { content: '//'; color: rgba(233,164,62,.4); }
+
+    h1.mf-main-title {
+      font-family: var(--head);
+      font-size: clamp(5rem, 12vw, 10rem);
+      line-height: .82; letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .mt1 { display: block; color: var(--aged); }
+    .mt2 { display: block; color: transparent; -webkit-text-stroke: 2px var(--violet); }
+    .mt3 { display: block; color: var(--ochre); }
+
+    .mf-hero-subtitle {
+      margin-top: 2rem;
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      color: rgba(240,235,226,.45); line-height: 1.5;
+      max-width: 520px;
+    }
+
+    .mf-hero-right {
+      display: flex; flex-direction: column; gap: 1.5rem;
+      align-items: flex-end;
+    }
+
+    /* Bloc citation style coupure de presse */
+    .press-cut {
+      border: 1px solid rgba(107,53,200,.4);
+      padding: 1.5rem; max-width: 340px;
+      position: relative;
+      background: rgba(61,31,110,.1);
+    }
+    .press-cut::before {
+      content: '"';
+      font-family: var(--serif); font-size: 6rem;
+      color: rgba(107,53,200,.2); line-height: 1;
+      position: absolute; top: -1.5rem; left: .8rem;
+    }
+    .press-cut-text {
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.1rem; line-height: 1.55;
+      color: rgba(240,235,226,.8);
+    }
+    .press-cut-source {
+      font-family: var(--mono); font-size: .48rem;
+      letter-spacing: .18em; color: var(--ochre);
+      text-transform: uppercase; margin-top: .9rem;
+    }
+
+    /* Date stamp */
+    .date-stamp {
+      font-family: var(--mono); font-size: .52rem;
+      letter-spacing: .18em; color: rgba(240,235,226,.25);
+      text-transform: uppercase; text-align: right;
+    }
+
+    /* Pied hero */
+    .mf-hero-footer {
+      position: relative; z-index: 2;
+      border-top: 1px solid rgba(107,53,200,.3);
+      padding: 1.2rem 4vw;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .mf-scroll-hint {
+      font-family: var(--mono); font-size: .5rem;
+      letter-spacing: .2em; color: rgba(240,235,226,.25);
+      text-transform: uppercase; display: flex; align-items: center; gap: .6rem;
+    }
+    .mf-scroll-arrow { animation: bounce 1.8s ease-in-out infinite; display: inline-block; }
+    @keyframes bounce { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(5px) } }
+
+    /* ══ MARQUEE ══ */
+    .mq-band {
+      background: var(--ink); overflow: hidden;
+      padding: .65rem 0; border-top: 2px solid var(--purple); border-bottom: 2px solid var(--purple);
+    }
+    .mq-track { display: flex; width: max-content; animation: mq 30s linear infinite; }
+    .mq-item {
+      font-family: var(--head); font-size: 1.1rem; letter-spacing: .18em;
+      color: rgba(240,235,226,.15); padding: 0 2rem; white-space: nowrap;
+      display: flex; align-items: center; gap: 2rem;
+    }
+    .mq-item em { color: var(--violet); font-style: normal; }
+    .mq-star { color: var(--ochre); font-size: .9rem; }
+    @keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ══ NOTRE HISTOIRE — TIMELINE ══ */
+    #histoire {
+      padding: 6rem 4vw;
+      position: relative; overflow: hidden;
+    }
+    #histoire::before {
+      content: 'HISTOIRE';
+      position: absolute; top: 3rem; right: -2rem;
+      font-family: var(--head); font-size: 12rem;
+      color: rgba(61,31,110,.06); letter-spacing: .04em;
+      pointer-events: none; user-select: none;
+    }
+
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 2px solid rgba(107,53,200,.4);
+      padding-bottom: 1rem; margin-bottom: 5rem;
+    }
+    .s-num { font-family: var(--mono); font-size: .55rem; letter-spacing: .2em; color: var(--muted); margin-bottom: .4rem; }
+    .s-title { font-family: var(--head); font-size: clamp(2.2rem,5vw,4rem); line-height: 1; letter-spacing: .04em; text-transform: uppercase; }
+    .s-aside { font-family: var(--mono); font-size: .58rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; max-width: 220px; text-align: right; line-height: 1.8; }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 1px; background: rgba(107,53,200,.3);
+    }
+
+    .tl-item {
+      position: relative; margin-bottom: 5rem;
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 3rem; align-items: start;
+      opacity: 0; transform: translateX(-20px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .tl-item.in { opacity: 1; transform: none; }
+
+    /* Dot sur la ligne */
+    .tl-item::before {
+      content: '';
+      position: absolute; left: -3.35rem; top: .4rem;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--violet);
+      box-shadow: 0 0 0 4px rgba(107,53,200,.2), 0 0 16px rgba(107,53,200,.5);
+    }
+
+    .tl-year {
+      font-family: var(--head); font-size: 3.5rem;
+      color: rgba(107,53,200,.2); line-height: 1;
+      position: sticky; top: 5rem; user-select: none;
+    }
+    .tl-year span {
+      font-family: var(--mono); font-size: .5rem;
+      letter-spacing: .2em; color: var(--ochre);
+      display: block; margin-top: .3rem; text-transform: uppercase;
+    }
+
+    .tl-body {}
+    .tl-tag {
+      font-family: var(--mono); font-size: .48rem;
+      letter-spacing: .2em; text-transform: uppercase;
+      color: var(--violet); margin-bottom: .6rem;
+    }
+    .tl-heading {
+      font-family: var(--head); font-size: clamp(1.6rem, 3vw, 2.4rem);
+      line-height: 1; letter-spacing: .04em; text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .tl-text {
+      font-size: .88rem; color: rgba(240,235,226,.5);
+      line-height: 1.9; max-width: 560px;
+    }
+    .tl-text strong { color: var(--aged); }
+
+    /* Encart image placeholder style photo développée */
+    .tl-photo {
+      margin-top: 1.5rem;
+      border: 6px solid rgba(240,235,226,.05);
+      box-shadow: 3px 3px 0 var(--purple);
+      position: relative; max-width: 400px;
+    }
+    .tl-photo-inner {
+      width: 100%; aspect-ratio: 16/9;
+      background: linear-gradient(145deg, #1a0f2e, #2d1e50, #160c28);
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .tl-photo-inner::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        45deg, transparent, transparent 2px,
+        rgba(107,53,200,.04) 2px, rgba(107,53,200,.04) 4px
+      );
+    }
+    .tl-photo-label {
+      font-family: var(--head); font-size: 4rem;
+      color: rgba(107,53,200,.12); letter-spacing: .08em;
+      position: absolute;
+    }
+    .tl-photo-caption {
+      background: var(--ink); padding: .4rem .7rem;
+      font-family: var(--mono); font-size: .45rem;
+      letter-spacing: .12em; color: rgba(240,235,226,.3);
+      text-transform: uppercase;
+    }
+
+    /* Stat inline */
+    .tl-stat {
+      display: inline-flex; flex-direction: column;
+      border-left: 2px solid var(--violet); padding-left: .8rem;
+      margin-top: 1rem; margin-right: 2rem;
+    }
+    .tl-stat-num { font-family: var(--head); font-size: 2rem; color: var(--violet); line-height: 1; }
+    .tl-stat-lbl { font-family: var(--mono); font-size: .45rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .15rem; }
+
+    /* ══ MANIFESTO — DOUBLE COLONNE ══ */
+    #manifesto-full {
+      border-top: 2px solid rgba(107,53,200,.4);
+      position: relative; overflow: hidden;
+    }
+
+    .mf-full-top {
+      background: var(--purple);
+      padding: 1rem 4vw;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: .5rem;
+      letter-spacing: .22em; text-transform: uppercase; color: rgba(240,235,226,.5);
+    }
+
+    /* Grande citation centrale */
+    .mf-central-quote {
+      padding: 7rem 4vw;
+      text-align: center; position: relative; overflow: hidden;
+      background: linear-gradient(180deg, var(--paper) 0%, rgba(61,31,110,.12) 50%, var(--paper) 100%);
+    }
+    .mf-central-quote::before {
+      content: '"';
+      position: absolute; top: 1rem; left: 4vw;
+      font-family: var(--serif); font-size: 20rem;
+      color: rgba(107,53,200,.06); line-height: 1;
+      pointer-events: none;
+    }
+    .mf-cq-text {
+      font-family: var(--serif); font-style: italic;
+      font-size: clamp(2rem, 4.5vw, 4rem);
+      line-height: 1.2; color: var(--aged);
+      max-width: 900px; margin: 0 auto; position: relative; z-index: 1;
+    }
+    .mf-cq-text em { color: var(--ochre); font-style: normal; }
+    .mf-cq-attr {
+      font-family: var(--mono); font-size: .55rem;
+      letter-spacing: .25em; color: var(--muted);
+      text-transform: uppercase; margin-top: 2rem;
+    }
+
+    /* Grid principes */
+    .mf-principles {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      border-top: 2px solid rgba(107,53,200,.3);
+    }
+    .mf-principle {
+      padding: 3rem 2.5rem;
+      border-right: 1px solid rgba(107,53,200,.2);
+      position: relative; overflow: hidden;
+      transition: background .3s;
+    }
+    .mf-principle:last-child { border-right: none; }
+    .mf-principle:hover { background: rgba(61,31,110,.15); }
+    .mf-principle::before {
+      content: attr(data-n);
+      position: absolute; bottom: -1rem; right: 1rem;
+      font-family: var(--head); font-size: 8rem;
+      color: rgba(107,53,200,.05); line-height: 1;
+      pointer-events: none;
+    }
+    .mf-p-num {
+      font-family: var(--head); font-size: 4rem;
+      color: rgba(107,53,200,.25); line-height: 1; margin-bottom: 1rem;
+    }
+    .mf-p-title {
+      font-family: var(--head); font-size: 1.8rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: .8rem; line-height: 1;
+    }
+    .mf-p-title em { color: var(--ochre); font-style: normal; }
+    .mf-p-text {
+      font-size: .82rem; color: rgba(240,235,226,.5);
+      line-height: 1.85; max-width: 280px;
+    }
+    .mf-p-ref {
+      margin-top: 1.5rem;
+      font-family: var(--mono); font-size: .48rem;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: var(--violet); border-top: 1px solid rgba(107,53,200,.2);
+      padding-top: .7rem;
+    }
+
+    /* ══ NOTRE ADN — Bande horizontale ══ */
+    #adn {
+      border-top: 2px solid rgba(107,53,200,.4);
+      padding: 5rem 4vw;
+      background: rgba(13,7,31,.6);
+    }
+
+    .adn-grid {
+      display: grid;
+      grid-template-columns: 1fr 2px 1fr 2px 1fr;
+      gap: 0; margin-top: 4rem;
+    }
+    .adn-sep { background: rgba(107,53,200,.3); }
+
+    .adn-col { padding: 0 3rem; }
+    .adn-col:first-child { padding-left: 0; }
+    .adn-col:last-child { padding-right: 0; }
+
+    .adn-icon {
+      font-size: 2rem; margin-bottom: 1.2rem;
+      filter: grayscale(1) brightness(.5);
+    }
+    .adn-title {
+      font-family: var(--head); font-size: 1.6rem;
+      letter-spacing: .08em; text-transform: uppercase;
+      margin-bottom: .8rem; line-height: 1;
+    }
+    .adn-text {
+      font-size: .82rem; color: rgba(240,235,226,.45); line-height: 1.85;
+    }
+    .adn-text strong { color: var(--aged); }
+
+    /* Tag inspiration */
+    .inspo-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1.2rem; }
+    .itag {
+      font-family: var(--mono); font-size: .45rem;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: .25rem .6rem;
+      border: 1px solid rgba(107,53,200,.4);
+      color: var(--violet);
+    }
+
+    /* ══ ENGAGEMENTS ══ */
+    #engagements {
+      border-top: 2px solid rgba(107,53,200,.4);
+      padding: 5rem 4vw;
+    }
+
+    .eng-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1px; background: rgba(107,53,200,.2);
+      margin-top: 3rem; border: 1px solid rgba(107,53,200,.2);
+    }
+    .eng-item {
+      background: var(--paper);
+      padding: 2rem 2.5rem;
+      display: grid; grid-template-columns: 60px 1fr; gap: 1.2rem;
+      align-items: start; transition: background .2s;
+    }
+    .eng-item:hover { background: rgba(61,31,110,.12); }
+    .eng-num {
+      font-family: var(--head); font-size: 3rem;
+      color: rgba(107,53,200,.2); line-height: 1;
+    }
+    .eng-title {
+      font-family: var(--head); font-size: 1.3rem;
+      letter-spacing: .06em; text-transform: uppercase;
+      margin-bottom: .5rem;
+    }
+    .eng-text {
+      font-size: .8rem; color: rgba(240,235,226,.45); line-height: 1.75;
+    }
+
+    /* ══ CTA FINAL ══ */
+    #cta-final {
+      border-top: 3px solid var(--purple);
+      background: var(--ink);
+      padding: 6rem 4vw;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    #cta-final::before {
+      content: 'GRIT';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-family: var(--head); font-size: clamp(10rem,20vw,22rem);
+      color: rgba(107,53,200,.04); letter-spacing: .08em;
+      pointer-events: none; user-select: none; white-space: nowrap;
+    }
+    .cta-eyebrow {
+      font-family: var(--mono); font-size: .55rem;
+      letter-spacing: .3em; text-transform: uppercase;
+      color: var(--ochre); margin-bottom: 1.5rem;
+    }
+    .cta-title {
+      font-family: var(--head);
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      line-height: .88; letter-spacing: .04em; text-transform: uppercase;
+      position: relative; z-index: 1; margin-bottom: 1.5rem;
+    }
+    .cta-title .line1 { display: block; color: var(--aged); }
+    .cta-title .line2 { display: block; color: transparent; -webkit-text-stroke: 2px var(--violet); }
+    .cta-sub {
+      font-family: var(--serif); font-style: italic;
+      font-size: 1.1rem; color: rgba(240,235,226,.4);
+      max-width: 480px; margin: 0 auto 2.5rem; line-height: 1.6;
+      position: relative; z-index: 1;
+    }
+    .cta-btns {
+      display: flex; gap: 1rem; justify-content: center;
+      position: relative; z-index: 1;
+    }
+    .btn-zine {
+      font-family: var(--head); font-size: 1rem; letter-spacing: .1em;
+      text-transform: uppercase; padding: .8rem 2rem;
+      background: var(--aged); color: var(--ink);
+      border: none; cursor: pointer; text-decoration: none; display: inline-block;
+      transition: background .2s, transform .1s;
+      box-shadow: 4px 4px 0 var(--purple);
+    }
+    .btn-zine:hover { background: var(--ochre); transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--purple); }
+    .btn-zine-outline {
+      font-family: var(--head); font-size: 1rem; letter-spacing: .1em;
+      text-transform: uppercase; padding: .8rem 2rem;
+      background: transparent; color: var(--aged);
+      border: 2px solid rgba(240,235,226,.3); cursor: pointer; text-decoration: none; display: inline-block;
+      transition: border-color .2s, color .2s;
+    }
+    .btn-zine-outline:hover { border-color: var(--violet); color: var(--violet); }
+
+    /* ══ FOOTER ══ */
+    footer {
+      background: var(--paper); color: var(--aged);
+      border-top: 3px solid var(--purple);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 0; border-bottom: 1px solid rgba(240,235,226,.08);
+    }
+    .footer-col { padding: 2.5rem 2rem; border-right: 1px solid rgba(240,235,226,.08); }
+    .footer-col:last-child { border-right: none; }
+    .footer-brand-logo { font-family: var(--head); font-size: 3rem; letter-spacing: .15em; line-height: 1; margin-bottom: .8rem; }
+    .footer-brand-text { font-size: .8rem; color: rgba(240,235,226,.4); line-height: 1.75; max-width: 220px; }
+    .footer-col-title { font-family: var(--mono); font-size: .55rem; letter-spacing: .22em; text-transform: uppercase; color: var(--ochre); margin-bottom: 1rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .55rem; }
+    .footer-col ul a { font-size: .8rem; color: rgba(240,235,226,.4); text-decoration: none; transition: color .2s; }
+    .footer-col ul a:hover { color: var(--aged); }
+    .footer-bottom {
+      padding: 1.2rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: .55rem;
+      color: rgba(240,235,226,.25); letter-spacing: .1em;
+    }
+    .footer-soc { display: flex; gap: 1.5rem; }
+    .footer-soc a { color: rgba(240,235,226,.25); text-decoration: none; letter-spacing: .1em; transition: color .2s; }
+    .footer-soc a:hover { color: var(--aged); }
+
+    /* ══ REVEAL ANIMATION ══ */
+    .reveal { opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+    .reveal.in { opacity:1; transform:none; }
+    .reveal-left { opacity:0; transform:translateX(-24px); transition:opacity .7s ease, transform .7s ease; }
+    .reveal-left.in { opacity:1; transform:none; }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:1024px){
+      .mf-hero-content { grid-template-columns:1fr; }
+      .mf-hero-right { align-items: flex-start; }
+      .mf-principles { grid-template-columns:1fr; }
+      .mf-principle { border-right:none; border-bottom:1px solid rgba(107,53,200,.2); }
+      .adn-grid { grid-template-columns:1fr; }
+      .adn-sep { display:none; }
+      .adn-col { padding: 0; margin-bottom: 3rem; }
+      .eng-grid { grid-template-columns:1fr; }
+      .tl-item { grid-template-columns:1fr; gap:1rem; }
+      .tl-year { position:static; font-size:2.5rem; }
+      .footer-top { grid-template-columns:1fr 1fr; }
+    }
+    @media(max-width:640px){
+      nav { grid-template-columns:1fr auto; }
+      .nav-right { display:none; }
+      .nav-left { gap:1rem; }
+      .footer-top { grid-template-columns:1fr; }
+      .cta-btns { flex-direction:column; align-items:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <a href="index.html">← Accueil</a>
+    <a href="#">Collection</a>
+    <a href="#">Lookbook</a>
+  </div>
+  <div class="nav-logo-wrap">
+    <a href="index.html" class="nav-logo">GRIT</a>
+    <span class="nav-logo-tagline">wear the dark · saison 01</span>
+  </div>
+  <div class="nav-right">
+    <span style="color:rgba(240,235,226,.3);font-size:.55rem;letter-spacing:.12em">VOL.01 — 2025</span>
+    <a href="#" class="nav-cta">Shop</a>
+  </div>
+</nav>
+
+<!-- HERO MANIFESTO -->
+<section id="mf-hero">
+  <div class="mf-hero-band">
+    <span>GRIT CORP. · EST. 2025 · PARIS, FR</span>
+    <span>PAGE 02 — MANIFESTO & NOTRE HISTOIRE</span>
+    <span>SAISON 01 · 2025</span>
+  </div>
+
+  <div class="mf-hero-bg">
+    <div class="mf-hero-bg-word">GRIT</div>
+  </div>
+  <div class="mf-hero-lines"></div>
+
+  <div class="mf-hero-content">
+    <div class="mf-hero-left">
+      <div class="mf-eyebrow reveal">Manifesto + Notre Histoire</div>
+      <h1 class="mf-main-title">
+        <span class="mt1 reveal">WE</span>
+        <span class="mt2 reveal">DON'T</span>
+        <span class="mt3 reveal">BLEND.</span>
+      </h1>
+      <p class="mf-hero-subtitle reveal">
+        GRIT c'est l'histoire de ceux qui s'habillent sans demander la permission. Du vêtement conçu dans l'ombre, pour ceux qui avancent quand même.
+      </p>
+    </div>
+    <div class="mf-hero-right">
+      <div class="press-cut reveal">
+        <p class="press-cut-text">
+          "Les vrais protagonistes n'essaient pas de se faire remarquer. Ils portent ce qu'ils sont — et ça suffit à changer l'atmosphère d'une pièce."
+        </p>
+        <div class="press-cut-source">Manifesto GRIT · Saison 01 · 2025</div>
+      </div>
+      <div class="date-stamp reveal">PARIS, FR · JANVIER 2025<br>ÉDITION FONDATRICE · TIRAGE LIMITÉ</div>
+    </div>
+  </div>
+
+  <div class="mf-hero-footer">
+    <div class="mf-scroll-hint">
+      Faire défiler <span class="mf-scroll-arrow">↓</span>
+    </div>
+    <div style="font-family:var(--mono);font-size:.5rem;letter-spacing:.18em;color:rgba(240,235,226,.2);text-transform:uppercase">
+      GRIT · VOL.01 · MANIFESTO · P.02
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq-band" aria-hidden="true">
+  <div class="mq-track">
+    <span class="mq-item">GRIT <span class="mq-star">★</span> NOTRE HISTOIRE <span class="mq-star">★</span> <em>WE DON'T BLEND</em> <span class="mq-star">★</span> BERSERK SOUL <span class="mq-star">★</span> JJK ENERGY <span class="mq-star">★</span> DARK CRAFT <span class="mq-star">★</span> SPORT CORE <span class="mq-star">★</span> ANIME SOUL <span class="mq-star">★</span> MADE IN DARKNESS <span class="mq-star">★</span> EST. 2025 <span class="mq-star">★</span></span>
+    <span class="mq-item">GRIT <span class="mq-star">★</span> NOTRE HISTOIRE <span class="mq-star">★</span> <em>WE DON'T BLEND</em> <span class="mq-star">★</span> BERSERK SOUL <span class="mq-star">★</span> JJK ENERGY <span class="mq-star">★</span> DARK CRAFT <span class="mq-star">★</span> SPORT CORE <span class="mq-star">★</span> ANIME SOUL <span class="mq-star">★</span> MADE IN DARKNESS <span class="mq-star">★</span> EST. 2025 <span class="mq-star">★</span></span>
+  </div>
+</div>
+
+<!-- NOTRE HISTOIRE — TIMELINE -->
+<section id="histoire">
+  <div class="section-header reveal">
+    <div>
+      <div class="s-num">// 01 — NOTRE HISTOIRE</div>
+      <div class="s-title">Origine</div>
+    </div>
+    <div class="s-aside">Une marque naît toujours d'une frustration. La nôtre : aucun vêtement ne correspondait à ce qu'on ressentait.</div>
+  </div>
+
+  <div class="timeline">
+
+    <!-- Moment 01 -->
+    <div class="tl-item">
+      <div class="tl-year">2022<span>Le déclic</span></div>
+      <div class="tl-body">
+        <div class="tl-tag">// Chapitre 01</div>
+        <div class="tl-heading reveal">L'idée naît dans une salle de sport à 6h du mat.</div>
+        <p class="tl-text reveal">
+          On s'entraîne avec des fringues qui n'existent que pour performer ou pour poser. Rien entre les deux. Rien qui dise <strong>quelque chose sur qui on est</strong>. Pas de vêtement qui réunisse l'effort, l'identité visuelle et cette énergie qu'on ressent en regardant un arc de Berserk à 2h du mat.
+        </p>
+        <p class="tl-text reveal" style="margin-top:1rem">
+          La question se pose : pourquoi personne ne fait ça ?
+        </p>
+        <div class="tl-photo reveal">
+          <div class="tl-photo-inner">
+            <div class="tl-photo-label">2022</div>
+            <svg width="120" height="80" viewBox="0 0 120 80" fill="none" style="position:relative;z-index:1;opacity:.3">
+              <rect x="10" y="20" width="100" height="40" rx="2" stroke="rgba(107,53,200,.6)" stroke-width="1"/>
+              <circle cx="60" cy="40" r="15" stroke="rgba(201,123,42,.5)" stroke-width="1"/>
+              <line x1="10" y1="40" x2="45" y2="40" stroke="rgba(107,53,200,.3)" stroke-width=".8"/>
+              <line x1="75" y1="40" x2="110" y2="40" stroke="rgba(107,53,200,.3)" stroke-width=".8"/>
+            </svg>
+          </div>
+          <div class="tl-photo-caption">Archives GRIT Corp. — Esquisses initiales, 2022</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moment 02 -->
+    <div class="tl-item">
+      <div class="tl-year">2023<span>La construction</span></div>
+      <div class="tl-body">
+        <div class="tl-tag">// Chapitre 02</div>
+        <div class="tl-heading reveal">Des mois de prototypes, de défaites et de reformulations.</div>
+        <p class="tl-text reveal">
+          Pas de budget. Pas de contacts dans l'industrie. Juste des sketchs sur des carnets, des commandes de tissus test, et des nuits à chercher comment <strong>traduire visuellement une énergie</strong> — celle de Guts qui avance malgré tout, celle de Gojo avant l'arène — sans tomber dans le merch bas de gamme.
+        </p>
+        <p class="tl-text reveal" style="margin-top:1rem">
+          On voulait que chaque pièce ait une <strong>posture</strong>. Pas un logo. Une âme.
+        </p>
+        <div style="display:flex;gap:0;margin-top:1.5rem;flex-wrap:wrap">
+          <div class="tl-stat reveal"><div class="tl-stat-num">40+</div><div class="tl-stat-lbl">Prototypes testés</div></div>
+          <div class="tl-stat reveal"><div class="tl-stat-num">8</div><div class="tl-stat-lbl">Mois de R&amp;D</div></div>
+          <div class="tl-stat reveal"><div class="tl-stat-num">3</div><div class="tl-stat-lbl">Fournisseurs écartés</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Moment 03 -->
+    <div class="tl-item">
+      <div class="tl-year">2025<span>Le drop</span></div>
+      <div class="tl-body">
+        <div class="tl-tag">// Chapitre 03</div>
+        <div class="tl-heading reveal">GRIT. Saison 01. Le reste suit.</div>
+        <p class="tl-text reveal">
+          Janvier 2025. 12 pièces. Un drop limité. Pas de campagne massive, pas d'influenceurs achetés. Juste le produit et ceux qui comprennent ce qu'il représente.
+        </p>
+        <p class="tl-text reveal" style="margin-top:1rem">
+          <strong>GRIT ce n'est pas une marque de streetwear qui cite l'anime.</strong> C'est une marque construite sur la même logique que les personnages qui nous ont inspirés : <strong>avancer dans les ténèbres sans garantie de sortir de l'autre côté.</strong> Et s'habiller en conséquence.
+        </p>
+        <div class="tl-photo reveal">
+          <div class="tl-photo-inner">
+            <div class="tl-photo-label">S01</div>
+            <svg width="180" height="100" viewBox="0 0 180 100" fill="none" style="position:relative;z-index:1;opacity:.25">
+              <path d="M20 80 L20 20 L60 20 L60 50 L80 50 L80 20 L120 20 L120 80" stroke="rgba(107,53,200,.7)" stroke-width="1.2" fill="none"/>
+              <path d="M140 80 Q160 40 180 80" stroke="rgba(201,123,42,.5)" stroke-width="1.2" fill="none"/>
+              <text x="90" y="94" text-anchor="middle" font-size="6" letter-spacing="5" fill="rgba(107,53,200,.4)" font-family="sans-serif">GRIT CORP.</text>
+            </svg>
+          </div>
+          <div class="tl-photo-caption">Drop 01 — 12 pièces — Tirage limité — Janvier 2025</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- MANIFESTO COMPLET -->
+<section id="manifesto-full">
+  <div class="mf-full-top">
+    <span>// 02 — MANIFESTO</span>
+    <span>GRIT CORP. · PARIS · SAISON 01</span>
+    <span>PRINTED IN DARKNESS</span>
+  </div>
+
+  <!-- Grande citation -->
+  <div class="mf-central-quote">
+    <p class="mf-cq-text reveal">
+      "On ne s'habille pas pour <em>ressembler</em> à quelqu'un. On s'habille pour être <em>entier</em> dans ce qu'on fait."
+    </p>
+    <div class="mf-cq-attr reveal">— Manifesto GRIT · Saison 01 · 2025</div>
+  </div>
+
+  <!-- Principes -->
+  <div class="mf-principles">
+    <div class="mf-principle reveal" data-n="01">
+      <div class="mf-p-num">01</div>
+      <div class="mf-p-title">Dark <em>Craft</em></div>
+      <p class="mf-p-text">
+        Matières techniques, coupes oversize calculées, finitions mil-spec. On ne fait pas du vêtement pour remplir un dressing. On conçoit des pièces qui durent et qui <strong style="color:var(--aged)">signifient quelque chose</strong>.
+      </p>
+      <p class="mf-p-text" style="margin-top:.8rem">
+        Chaque surpiqûre, chaque choix de grammage, chaque coupe est une décision — pas un défaut de fabrication glissé sous le prix bas.
+      </p>
+      <div class="mf-p-ref">Coton 380g · Tech-fabric · Surpiqûres renforcées</div>
+    </div>
+
+    <div class="mf-principle reveal" data-n="02">
+      <div class="mf-p-num">02</div>
+      <div class="mf-p-title">Anime <em>Soul</em></div>
+      <p class="mf-p-text">
+        GRIT n'est pas du merch. On ne met pas un personnage en sérigraphie sur un t-shirt blanc. On absorbe l'énergie — <strong style="color:var(--aged)">la détermination de Guts, la sérénité de Gojo sous pression</strong> — et on la traduit en forme, en couleur, en texture.
+      </p>
+      <p class="mf-p-text" style="margin-top:.8rem">
+        L'influence est là pour qui sait lire. Pas pour qui veut juste le logo.
+      </p>
+      <div class="mf-p-ref">Berserk · Jujutsu Kaisen · Vinland Saga · Chainsaw Man</div>
+    </div>
+
+    <div class="mf-principle reveal" data-n="03">
+      <div class="mf-p-num">03</div>
+      <div class="mf-p-title">Sport <em>Core</em></div>
+      <p class="mf-p-text">
+        Running, salle, rue, soirée — GRIT s'adapte à l'effort sans sacrifier le style. On refuse le compromis habituel : <strong style="color:var(--aged)">soit performant, soit stylé</strong>. Les deux ne sont pas incompatibles si on travaille sérieusement.
+      </p>
+      <p class="mf-p-text" style="margin-top:.8rem">
+        L'esthétique Y2K sombre rencontre l'exigence du sportswear moderne.
+      </p>
+      <div class="mf-p-ref">Oversize · Fit fonctionnel · Y2K Dark · Street Sport</div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTRE ADN -->
+<section id="adn">
+  <div class="section-header reveal">
+    <div>
+      <div class="s-num">// 03 — NOTRE ADN</div>
+      <div class="s-title">Ce qui nous définit</div>
+    </div>
+    <div class="s-aside">Pas un mood board. Une architecture de valeurs qu'on refuse de trahir.</div>
+  </div>
+
+  <div class="adn-grid">
+    <div class="adn-col reveal">
+      <div class="adn-icon">⚔️</div>
+      <div class="adn-title">L'Effort comme esthétique</div>
+      <p class="adn-text">
+        On vient de la culture sport. Du réveil à 5h30, de la répétition jusqu'à l'automatisme, de la discipline sans public. <strong>L'effort n'est pas quelque chose qu'on cache</strong> — c'est le point de départ du design.
+      </p>
+      <p class="adn-text" style="margin-top:.8rem">
+        Nos pièces tiennent dans une salle et dans une rue. Pas par compromis, mais parce qu'on a pris le temps de les concevoir pour ça.
+      </p>
+      <div class="inspo-tags">
+        <span class="itag">Training</span>
+        <span class="itag">Discipline</span>
+        <span class="itag">Endurance</span>
+      </div>
+    </div>
+
+    <div class="adn-sep"></div>
+
+    <div class="adn-col reveal">
+      <div class="adn-icon">🌑</div>
+      <div class="adn-title">L'ombre comme langue</div>
+      <p class="adn-text">
+        Le noir n'est pas un choix par défaut. C'est une posture. <strong>L'ombre, dans les univers qui nous inspirent, est souvent là où se trouvent les personnages les plus intéressants</strong> — pas les plus forts, les plus réels.
+      </p>
+      <p class="adn-text" style="margin-top:.8rem">
+        Une palette sombre et maîtrisée dit plus qu'une graphic tee criarde. On parle à ceux qui lisent entre les lignes.
+      </p>
+      <div class="inspo-tags">
+        <span class="itag">Dark aesthetic</span>
+        <span class="itag">Muted palette</span>
+        <span class="itag">Monochrome</span>
+      </div>
+    </div>
+
+    <div class="adn-sep"></div>
+
+    <div class="adn-col reveal">
+      <div class="adn-icon">🔮</div>
+      <div class="adn-title">La culture comme matière première</div>
+      <p class="adn-text">
+        Berserk, JJK, Vinland Saga, Chainsaw Man — pas comme références marketing, comme <strong>grilles de lecture du monde</strong>. Ces œuvres racontent des gens ordinaires face à l'extraordinaire. C'est exactement ce qu'on ressent en s'entraînant, en créant, en refusant de jouer petit.
+      </p>
+      <div class="inspo-tags">
+        <span class="itag">Berserk</span>
+        <span class="itag">JJK</span>
+        <span class="itag">Vinland Saga</span>
+        <span class="itag">CSM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGAGEMENTS -->
+<section id="engagements">
+  <div class="section-header reveal">
+    <div>
+      <div class="s-num">// 04 — NOS ENGAGEMENTS</div>
+      <div class="s-title">Ce qu'on refuse de lâcher</div>
+    </div>
+    <div class="s-aside">Des principes simples. Pas de communication. Des faits.</div>
+  </div>
+
+  <div class="eng-grid">
+    <div class="eng-item reveal">
+      <div class="eng-num">01</div>
+      <div>
+        <div class="eng-title">Drops limités, toujours</div>
+        <p class="eng-text">On ne réimprime pas à la demande pour gonfler les chiffres. Chaque drop a un volume défini, et quand c'est fini, c'est fini. La rareté n'est pas un outil marketing ici — c'est une contrainte de production assumée.</p>
+      </div>
+    </div>
+    <div class="eng-item reveal">
+      <div class="eng-num">02</div>
+      <div>
+        <div class="eng-title">Qualité non négociable</div>
+        <p class="eng-text">Grammage minimal 320g sur tous les sweatshirts. Coutures renforcées aux points de tension. Broderies stabilisées. On a refusé trois fournisseurs pour ne pas descendre en dessous de ce standard.</p>
+      </div>
+    </div>
+    <div class="eng-item reveal">
+      <div class="eng-num">03</div>
+      <div>
+        <div class="eng-title">Pas de soldes</div>
+        <p class="eng-text">On ne brade pas ce qu'on a mis du temps à construire. Le prix reflète le coût réel de fabrication et la valeur du design. Si une pièce ne trouve pas preneur à son prix juste, on l'archive — on ne la casse pas.</p>
+      </div>
+    </div>
+    <div class="eng-item reveal">
+      <div class="eng-num">04</div>
+      <div>
+        <div class="eng-title">Transparence sur la production</div>
+        <p class="eng-text">On sait où nos pièces sont fabriquées, dans quelles conditions, par qui. Ce n'est pas une certification — c'est une exigence de base. On publie les infos pour ceux qui veulent les lire.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section id="cta-final">
+  <div class="cta-eyebrow reveal">// Saison 01 — Maintenant disponible</div>
+  <div class="cta-title">
+    <span class="line1 reveal">WEAR</span>
+    <span class="line2 reveal">THE DARK.</span>
+  </div>
+  <p class="cta-sub reveal">
+    12 pièces. Un drop. Pas de seconde chance. Si ça te parle, tu sais déjà ce que tu as à faire.
+  </p>
+  <div class="cta-btns reveal">
+    <a href="index.html#collection" class="btn-zine">Voir la Collection →</a>
+    <a href="index.html#newsletter" class="btn-zine-outline">Rejoindre la liste</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-col">
+      <div class="footer-brand-logo">GRIT</div>
+      <p class="footer-brand-text">Du sport. De l'ombre. Des références. Une règle : t'habiller comme le personnage principal que t'es.</p>
+    </div>
+    <div class="footer-col"><div class="footer-col-title">Shop</div><ul><li><a href="#">Collection S01</a></li><li><a href="#">Hoodies</a></li><li><a href="#">T-Shirts</a></li><li><a href="#">Tracksuits</a></li><li><a href="#">Accessoires</a></li></ul></div>
+    <div class="footer-col"><div class="footer-col-title">Marque</div><ul><li><a href="#">Notre histoire</a></li><li><a href="#">Manifesto</a></li><li><a href="#">Lookbook</a></li><li><a href="#">Guide des tailles</a></li></ul></div>
+    <div class="footer-col"><div class="footer-col-title">Support</div><ul><li><a href="#">FAQ</a></li><li><a href="#">Livraison</a></li><li><a href="#">Retours</a></li><li><a href="#">Contact</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 GRIT CORP. — WEAR THE DARK — TOUS DROITS RÉSERVÉS</span>
+    <div class="footer-soc"><a href="#">IG</a><a href="#">TK</a><a href="#">X</a></div>
+  </div>
+</footer>
+
+<script>
+/* REVEAL on scroll */
+const ro = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('in'), i * 80);
+      ro.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal, .reveal-left, .tl-item').forEach(el => ro.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KIZARU // COACHING VALORANT</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ═══════════════════════════════════════════
+       VARIABLES & RESET
+    ═══════════════════════════════════════════ */
+    :root {
+      --bg:      #04060a;
+      --panel:   rgba(255,70,85,0.04);
+      --red:     #ff4655;
+      --red2:    #ff2d3f;
+      --dim:     rgba(255,70,85,0.35);
+      --dimmer:  rgba(255,70,85,0.12);
+      --text:    #e8f0ff;
+      --muted:   #4a5568;
+      --mono:    'Share Tech Mono', monospace;
+      --head:    'Teko', sans-serif;
+      --body:    'Rajdhani', sans-serif;
+
+      /* Couleurs dynamiques — changent selon l'agent affiché */
+      --accent:        #ff4655;
+      --accent2:       #ff2d3f;
+      --accent-dim:    rgba(255,70,85,0.35);
+      --accent-panel:  rgba(255,70,85,0.04);
+      --accent-dimmer: rgba(255,70,85,0.12);
+      --accent-rgb:    255, 70, 85;
+
+      --transition-theme: color .4s, background .4s, border-color .4s, box-shadow .4s;
+    }
+
+    /* Thème Waylay — activé via JS sur <html> */
+    html.waylay {
+      --accent:        #6677ff;
+      --accent2:       #4455ee;
+      --accent-dim:    rgba(102,119,255,0.35);
+      --accent-panel:  rgba(102,119,255,0.04);
+      --accent-dimmer: rgba(102,119,255,0.12);
+      --accent-rgb:    102, 119, 255;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--body);
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+
+    /* ═══════════════════════════════════════════
+       SCANLINES (overlay global)
+    ═══════════════════════════════════════════ */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: 9000; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent 0px, transparent 2px,
+        rgba(0,0,0,.08) 2px, rgba(0,0,0,.08) 4px
+      );
+    }
+
+
+    /* ═══════════════════════════════════════════
+       CURSEUR HUD
+    ═══════════════════════════════════════════ */
+    .hud-cursor {
+      position: fixed; z-index: 9999; pointer-events: none;
+      width: 20px; height: 20px;
+      transform: translate(-50%, -50%);
+    }
+    .hud-cursor::before,
+    .hud-cursor::after {
+      content: '';
+      position: absolute;
+      background: var(--accent);
+      transition: var(--transition-theme);
+    }
+    .hud-cursor::before { top: 50%; left: 0; right: 0; height: 1px; transform: translateY(-50%); }
+    .hud-cursor::after  { left: 50%; top: 0; bottom: 0; width: 1px; transform: translateX(-50%); }
+
+    .hud-cursor-ring {
+      position: fixed; z-index: 9998; pointer-events: none;
+      width: 28px; height: 28px;
+      border: 1px solid rgba(var(--accent-rgb), .5);
+      transform: translate(-50%,-50%);
+      transition: left .06s linear, top .06s linear, border-color .4s;
+    }
+
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); transition: var(--transition-theme); }
+
+
+    /* ═══════════════════════════════════════════
+       HUD ELEMENTS GLOBAUX
+    ═══════════════════════════════════════════ */
+    .hud-corner {
+      position: absolute;
+      width: 12px; height: 12px;
+      border-color: var(--accent);
+      border-style: solid;
+      transition: var(--transition-theme);
+    }
+    .hud-corner.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+    .hud-corner.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+    .hud-corner.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+    .hud-corner.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+    .hud-label {
+      font-family: var(--mono);
+      font-size: .58rem; letter-spacing: .15em;
+      color: var(--accent-dim); text-transform: uppercase;
+      transition: var(--transition-theme);
+    }
+
+
+    /* ═══════════════════════════════════════════
+       TICKER (bandeau haut)
+    ═══════════════════════════════════════════ */
+    .ticker {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 600;
+      height: 22px; background: var(--accent);
+      display: flex; align-items: center; overflow: hidden;
+      transition: background .4s;
+    }
+    .ticker-track {
+      display: flex; width: max-content;
+      animation: ticker 18s linear infinite;
+    }
+    .ticker-item {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .18em;
+      color: #000; padding: 0 2.5rem; white-space: nowrap;
+    }
+    .ticker-sep { color: rgba(0,0,0,.4); margin: 0 .5rem; }
+
+
+    /* ═══════════════════════════════════════════
+       NAV
+    ═══════════════════════════════════════════ */
+    nav {
+      position: fixed; top: 22px; left: 0; right: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .7rem 3vw;
+      background: rgba(4,6,10,.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(var(--accent-rgb), .15);
+      transition: border-color .4s;
+    }
+    .nav-logo {
+      font-family: var(--head); font-size: 1.6rem;
+      letter-spacing: .2em; color: var(--text); text-decoration: none;
+      display: flex; align-items: baseline; gap: .6rem;
+    }
+    .nav-logo-slash { color: var(--accent); font-size: 1rem; transition: var(--transition-theme); }
+    .nav-logo-sub { font-family: var(--mono); font-size: .52rem; color: var(--accent-dim); letter-spacing: .2em; transition: var(--transition-theme); }
+
+    .nav-hud {
+      display: flex; align-items: center; gap: .5rem;
+      font-family: var(--mono); font-size: .58rem; color: var(--accent-dim);
+      transition: var(--transition-theme);
+    }
+    .nav-hud-bar {
+      width: 60px; height: 3px; background: rgba(var(--accent-rgb), .15);
+      position: relative; overflow: hidden; transition: background .4s;
+    }
+    .nav-hud-bar::after {
+      content: ''; position: absolute; top: 0; left: 0;
+      height: 100%; width: 72%;
+      background: var(--accent);
+      animation: barPulse 2s ease-in-out infinite;
+      transition: background .4s;
+    }
+    .status-val { color: var(--accent); transition: var(--transition-theme); }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+    .nav-links a {
+      font-family: var(--mono); font-size: .65rem; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--muted); text-decoration: none;
+      transition: color .2s; display: flex; align-items: center; gap: .4rem;
+    }
+    .nav-links a::before { content: '//'; color: rgba(var(--accent-rgb), .3); font-size: .5rem; transition: color .4s; }
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-cta {
+      font-family: var(--mono); font-size: .62rem; letter-spacing: .15em;
+      text-transform: uppercase; padding: .5rem 1.3rem;
+      border: 1px solid var(--accent); color: var(--accent);
+      text-decoration: none; transition: background .2s, color .2s, border-color .4s;
+      position: relative;
+    }
+    .nav-cta:hover { background: var(--accent); color: #000; }
+
+
+    /* ═══════════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════════ */
+    #hero {
+      min-height: 100vh;
+      display: grid; grid-template-columns: 1fr 480px;
+      align-items: center; gap: 0;
+      position: relative; overflow: hidden;
+      padding-top: 22px;
+    }
+
+    /* Fond radar */
+    .hero-radar {
+      position: absolute; right: 480px; top: 50%; transform: translateY(-50%);
+      width: 700px; height: 700px; pointer-events: none;
+    }
+    .radar-ring {
+      position: absolute; border: 1px solid rgba(var(--accent-rgb), .06);
+      border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      transition: border-color .4s;
+    }
+    .radar-cross {
+      position: absolute; top: 50%; left: 50%;
+      width: 100%; height: 1px; background: rgba(var(--accent-rgb), .04);
+      transform: translateY(-50%); transition: background .4s;
+    }
+    .radar-cross.v { width: 1px; height: 100%; transform: translateX(-50%); }
+    .radar-sweep {
+      position: absolute; top: 50%; left: 50%;
+      width: 50%; height: 1px;
+      background: linear-gradient(to right, transparent, rgba(var(--accent-rgb), .3));
+      transform-origin: left center;
+      animation: sweep 4s linear infinite;
+      transition: background .4s;
+    }
+
+    .hero-grid-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(var(--accent-rgb), .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(var(--accent-rgb), .04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 60% 80% at 30% 50%, black, transparent);
+      transition: background-image .4s;
+    }
+
+    /* Panneau gauche */
+    .hero-left {
+      padding: 4rem 3vw 3rem 5vw;
+      position: relative; z-index: 1;
+    }
+
+    .status-bar {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-bottom: 2rem;
+      font-family: var(--mono); font-size: .58rem; color: var(--accent-dim);
+      transition: var(--transition-theme);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 8px #22c55e; animation: dotBlink 2s infinite;
+    }
+    .status-item { display: flex; align-items: center; gap: .5rem; }
+
+    .hero-rank {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .3em;
+      color: var(--accent-dim); margin-bottom: .8rem;
+      display: flex; align-items: center; gap: .8rem;
+      transition: var(--transition-theme);
+    }
+    .hero-rank::before { content: ''; display: block; width: 24px; height: 1px; background: var(--accent); transition: background .4s; }
+
+    h1.hero-title {
+      font-family: var(--head); font-weight: 600;
+      font-size: clamp(5rem, 12vw, 11rem);
+      line-height: .82; letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+    .ht-name { display: block; color: var(--text); }
+    .ht-slash { display: block; color: var(--accent); font-size: .55em; letter-spacing: .05em; transition: color .4s; }
+    .ht-role {
+      display: block; color: transparent;
+      -webkit-text-stroke: 1px rgba(var(--accent-rgb), .4);
+      font-size: .55em; letter-spacing: .05em;
+      transition: -webkit-text-stroke-color .4s;
+    }
+
+    /* Stats HUD */
+    .hud-stats {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; margin-top: 2.5rem;
+      border: 1px solid rgba(var(--accent-rgb), .1);
+      transition: border-color .4s;
+    }
+    .hud-stat {
+      padding: .9rem 1rem; background: var(--accent-panel);
+      position: relative; transition: background .4s;
+    }
+    .hud-stat::after {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: var(--accent); transform: scaleX(0);
+      transform-origin: left; transition: transform .4s, background .4s;
+    }
+    .hud-stat:hover::after { transform: scaleX(1); }
+    .hs-val {
+      font-family: var(--head); font-size: 2rem; font-weight: 600;
+      color: var(--accent); line-height: 1; letter-spacing: .04em; transition: color .4s;
+    }
+    .hs-lbl { font-family: var(--mono); font-size: .52rem; color: var(--accent-dim); letter-spacing: .12em; margin-top: .2rem; transition: color .4s; }
+
+    /* Boutons */
+    .hero-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+    .btn-hud {
+      font-family: var(--mono); font-size: .68rem; letter-spacing: .15em;
+      text-transform: uppercase; padding: .85rem 2rem;
+      background: var(--accent); color: #000; border: none;
+      cursor: none; text-decoration: none; display: inline-block;
+      transition: background .2s; position: relative; overflow: hidden;
+      font-weight: 700;
+    }
+    .btn-hud::before {
+      content: ''; position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent);
+      transition: left .4s;
+    }
+    .btn-hud:hover { background: var(--accent2); }
+    .btn-hud:hover::before { left: 100%; }
+    .btn-hud-ghost {
+      font-family: var(--mono); font-size: .68rem; letter-spacing: .15em;
+      text-transform: uppercase; padding: .85rem 2rem;
+      background: transparent; color: var(--accent-dim);
+      border: 1px solid rgba(var(--accent-rgb), .2); cursor: none; text-decoration: none;
+      display: inline-block; transition: border-color .2s, color .2s;
+    }
+    .btn-hud-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+
+    /* ═══════════════════════════════════════════
+       HERO RIGHT — VIDÉO
+    ═══════════════════════════════════════════ */
+    .hero-right {
+      height: 100vh; position: relative; z-index: 1;
+      border-left: 1px solid rgba(var(--accent-rgb), .1);
+      display: flex; flex-direction: column;
+      padding-top: calc(22px + 52px);
+      transition: border-color .4s;
+    }
+
+    /* Panneau vidéo principal */
+    .hud-video-panel {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(var(--accent-rgb), .08);
+      position: relative; transition: border-color .4s;
+    }
+    .hud-panel-title {
+      font-family: var(--mono); font-size: .55rem;
+      letter-spacing: .2em; color: var(--accent-dim);
+      margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem;
+      transition: color .4s;
+    }
+    .hud-panel-title::before { content: '▶'; font-size: .45rem; color: var(--accent); transition: color .4s; }
+
+    /* Wrapper vidéo HUD */
+    .video-hud-wrapper {
+      flex: 1; position: relative;
+      border: 1px solid rgba(var(--accent-rgb), .15);
+      background: #000;
+      overflow: hidden;
+      transition: border-color .4s;
+    }
+    .video-hud-wrapper video {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    /* Overlay HUD sur la vidéo */
+    .video-overlay {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(
+        to bottom,
+        rgba(var(--accent-rgb), .05) 0%,
+        transparent 30%,
+        transparent 70%,
+        rgba(0,0,0,.5) 100%
+      );
+      transition: background .4s;
+    }
+    .video-overlay-corners .hud-corner { pointer-events: none; }
+
+    /* Barre de contrôles vidéo personnalisée */
+    .video-controls {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: .6rem .8rem;
+      background: linear-gradient(to top, rgba(0,0,0,.8), transparent);
+      display: flex; align-items: center; gap: .8rem;
+      opacity: 0; transition: opacity .3s;
+    }
+    .video-hud-wrapper:hover .video-controls { opacity: 1; }
+
+    .vc-btn {
+      background: none; border: 1px solid rgba(var(--accent-rgb), .3);
+      color: var(--accent); font-family: var(--mono); font-size: .55rem;
+      padding: .25rem .5rem; cursor: pointer;
+      transition: background .2s, border-color .4s, color .4s;
+      letter-spacing: .1em;
+    }
+    .vc-btn:hover { background: var(--accent); color: #000; }
+
+    .vc-progress {
+      flex: 1; height: 2px; background: rgba(var(--accent-rgb), .2);
+      position: relative; cursor: pointer; border-radius: 0;
+      transition: background .4s;
+    }
+    .vc-bar {
+      height: 100%; width: 0%; background: var(--accent);
+      transition: width .2s linear, background .4s;
+    }
+
+    .vc-label {
+      font-family: var(--mono); font-size: .48rem;
+      color: var(--accent-dim); letter-spacing: .1em; white-space: nowrap;
+      transition: color .4s;
+    }
+
+    /* Placeholder quand pas de vidéo */
+    .video-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: .8rem; background: rgba(var(--accent-rgb), .03);
+      transition: background .4s;
+    }
+    .vp-icon {
+      width: 48px; height: 48px;
+      border: 1px solid rgba(var(--accent-rgb), .2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; transition: border-color .4s;
+    }
+    .vp-label {
+      font-family: var(--mono); font-size: .52rem;
+      color: var(--accent-dim); letter-spacing: .18em;
+      text-align: center; line-height: 1.8;
+      transition: color .4s;
+    }
+    .vp-label span { display: block; color: rgba(var(--accent-rgb), .2); font-size: .42rem; }
+
+    /* Panneau stats bas */
+    .hud-log { padding: 1rem 1.5rem; font-family: var(--mono); font-size: .52rem; }
+    .log-line { color: var(--accent-dim); margin-bottom: .3rem; display: flex; gap: .6rem; transition: color .4s; }
+    .log-line .ts { color: rgba(var(--accent-rgb), .3); transition: color .4s; }
+    .log-line .ev { color: var(--text); }
+    .log-line .ev.kill { color: var(--accent); transition: color .4s; }
+    .log-line .ev.win  { color: #22c55e; }
+    .log-cursor { display: inline-block; animation: blink 1s infinite; color: var(--accent); transition: color .4s; }
+
+
+    /* ═══════════════════════════════════════════
+       SECTION COMMUNE
+    ═══════════════════════════════════════════ */
+    section { position: relative; }
+    .section-hud-border::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(to right, var(--accent) 0%, rgba(var(--accent-rgb), .1) 40%, transparent 100%);
+      transition: background .4s;
+    }
+
+    .s-tag {
+      font-family: var(--mono); font-size: .58rem; letter-spacing: .22em;
+      text-transform: uppercase; color: var(--accent-dim);
+      display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem;
+      transition: color .4s;
+    }
+    .s-tag::before { content: '//'; color: rgba(var(--accent-rgb), .4); transition: color .4s; }
+    .s-title {
+      font-family: var(--head); font-weight: 600; text-transform: uppercase;
+      font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; letter-spacing: .04em;
+      margin-bottom: .8rem;
+    }
+    .s-sub {
+      font-family: var(--body); font-size: 1rem;
+      color: rgba(232,240,255,.55); line-height: 1.75; max-width: 520px;
+    }
+    .s-sub strong { color: var(--text); }
+
+
+    /* ═══════════════════════════════════════════
+       SECTION AGENTS (slider)
+    ═══════════════════════════════════════════ */
+    #agents { padding: 5rem 5vw; background: var(--bg); }
+    .agents-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3rem; }
+
+    .slider-outer { overflow: hidden; position: relative; }
+    .slider-track { display: flex; transition: transform .5s cubic-bezier(.77,0,.18,1); }
+    .agent-slide {
+      min-width: 100%;
+      display: grid; grid-template-columns: 280px 1fr;
+      gap: 3rem; align-items: start;
+    }
+
+    /* Portrait HUD */
+    .agent-frame {
+      position: relative;
+      border: 1px solid rgba(var(--accent-rgb), .2);
+      background: var(--accent-panel);
+      transition: border-color .4s, background .4s;
+    }
+    .agent-frame .hud-corner { border-color: var(--accent); }
+
+    .agent-ph {
+      width: 100%; height: 360px;
+      position: relative; overflow: hidden;
+    }
+    .agent-ph.phoenix-bg {
+      background: url('phoenix.jpg') center/cover no-repeat;
+    }
+    .agent-ph.phoenix-bg::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 60%);
+    }
+    .agent-ph.waylay-bg {
+      background: url('waylay.jpg') top center/cover no-repeat;
+    }
+    .agent-ph.waylay-bg::before {
+      content: '';
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 60%);
+    }
+
+    .agent-scan-line {
+      position: absolute; left: 0; right: 0; height: 2px;
+      background: linear-gradient(to right, transparent, var(--accent), transparent);
+      opacity: .6; animation: scanLine 3s linear infinite;
+      z-index: 2; transition: background .4s;
+    }
+    .agent-hud-info {
+      position: absolute; bottom: .8rem; left: .8rem; right: .8rem;
+      display: flex; justify-content: space-between;
+      font-family: var(--mono); font-size: .5rem; color: var(--accent-dim);
+      z-index: 3; transition: color .4s;
+    }
+    .agent-frame-label {
+      position: absolute; top: .6rem; left: .6rem;
+      font-family: var(--mono); font-size: .5rem;
+      color: var(--accent); letter-spacing: .15em;
+      z-index: 3; transition: color .4s;
+    }
+    .agent-hp {
+      position: absolute; bottom: 2.5rem; left: .8rem; right: .8rem; z-index: 3;
+    }
+    .agent-hp-bar {
+      height: 2px; background: rgba(var(--accent-rgb), .15);
+      position: relative; overflow: hidden; transition: background .4s;
+    }
+    .agent-hp-bar::after {
+      content: ''; position: absolute; top: 0; left: 0;
+      height: 100%; width: 85%;
+      background: var(--accent); transition: background .4s;
+    }
+
+    /* Waylay HP spécifique (100%) */
+    .waylay-hp::after { width: 100% !important; }
+
+    /* Infos agent */
+    .agent-data { padding-top: .5rem; }
+    .agent-codename {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .25em;
+      color: var(--accent); margin-bottom: .5rem; transition: color .4s;
+    }
+    .agent-name-big {
+      font-family: var(--head); font-weight: 600; text-transform: uppercase;
+      font-size: clamp(3.5rem, 6vw, 5.5rem); line-height: .9; letter-spacing: .04em;
+      margin-bottom: 1rem;
+    }
+    .agent-name-big.red { color: #ff4655; }
+    .agent-name-big.blue { color: #6677ff; }
+
+    /* Stats agent */
+    .agent-stats-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 1px; border: 1px solid rgba(var(--accent-rgb), .1); margin-bottom: 1.5rem;
+      transition: border-color .4s;
+    }
+    .ast { padding: .7rem .8rem; background: var(--accent-panel); transition: background .4s; }
+    .ast-bar {
+      height: 2px; background: rgba(var(--accent-rgb), .1); margin-top: .4rem; position: relative;
+      transition: background .4s;
+    }
+    .ast-fill { position: absolute; top: 0; left: 0; height: 100%; background: var(--accent); transition: background .4s; }
+    .ast-fill.blue { background: #6677ff; }
+    .ast-label { font-family: var(--mono); font-size: .48rem; color: var(--accent-dim); letter-spacing: .1em; transition: color .4s; }
+    .ast-val { font-family: var(--head); font-size: 1.1rem; color: var(--text); line-height: 1.2; }
+
+    .agent-tip-hud {
+      border: 1px solid rgba(var(--accent-rgb), .15); padding: 1rem 1.2rem;
+      background: var(--accent-panel); position: relative;
+      transition: border-color .4s, background .4s;
+    }
+    .agent-tip-hud::before {
+      content: 'COACH TIP';
+      position: absolute; top: -.9rem; left: .8rem;
+      font-family: var(--mono); font-size: .48rem;
+      letter-spacing: .18em; color: var(--accent);
+      background: var(--bg); padding: 0 .4rem;
+      transition: color .4s;
+    }
+    .agent-tip-hud p { font-size: .9rem; color: rgba(232,240,255,.65); line-height: 1.7; }
+    .agent-tip-hud strong { color: var(--text); }
+
+    /* Contrôles slider */
+    .slider-controls { display: flex; align-items: center; gap: 1rem; margin-top: 2rem; }
+    .s-btn {
+      width: 36px; height: 36px; border: 1px solid rgba(var(--accent-rgb), .2);
+      background: transparent; color: var(--accent-dim); cursor: pointer;
+      font-size: .9rem; transition: border-color .2s, color .2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .s-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .s-dots { display: flex; gap: .5rem; }
+    .s-dot {
+      width: 20px; height: 2px; background: rgba(var(--accent-rgb), .15); cursor: pointer;
+      transition: background .25s, width .25s;
+    }
+    .s-dot.on { background: var(--accent); width: 36px; }
+
+
+    /* ═══════════════════════════════════════════
+       SECTION SERVICES
+    ═══════════════════════════════════════════ */
+    #services { padding: 5rem 5vw; background: rgba(var(--accent-rgb), .02); transition: background .4s; }
+    .svc-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1px; background: rgba(var(--accent-rgb), .08); margin-top: 3rem;
+      transition: background .4s;
+    }
+    .svc-card {
+      background: var(--bg); padding: 2rem 1.5rem;
+      position: relative; transition: background .3s;
+    }
+    .svc-card:hover { background: var(--accent-panel); }
+    .svc-card:hover .svc-num { color: var(--accent); }
+    .svc-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: var(--accent); transform: scaleX(0); transform-origin: left;
+      transition: transform .4s, background .4s;
+    }
+    .svc-card:hover::before { transform: scaleX(1); }
+    .svc-num { font-family: var(--mono); font-size: .6rem; letter-spacing: .2em; color: var(--muted); margin-bottom: 1rem; transition: color .3s; }
+    .svc-icon { font-size: 1.6rem; margin-bottom: .8rem; }
+    .svc-title { font-family: var(--head); font-weight: 600; font-size: 1.5rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: .6rem; }
+    .svc-desc { font-size: .9rem; color: rgba(232,240,255,.5); line-height: 1.7; }
+
+
+    /* ═══════════════════════════════════════════
+       SECTION TIPS
+    ═══════════════════════════════════════════ */
+    #tips { padding: 5rem 5vw; }
+    .tips-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: rgba(var(--accent-rgb), .08); margin-top: 3rem; transition: background .4s; }
+    .tip-card {
+      background: var(--bg); padding: 1.8rem;
+      display: grid; grid-template-columns: 80px 1fr; gap: 1.5rem;
+      align-items: start; transition: background .3s;
+    }
+    .tip-card:hover { background: var(--accent-panel); }
+    .tip-rank-box { border: 1px solid rgba(var(--accent-rgb), .2); padding: .6rem; text-align: center; font-family: var(--mono); transition: border-color .4s; }
+    .tip-rank-icon { font-size: 1.4rem; display: block; margin-bottom: .3rem; }
+    .tip-rank-label { font-size: .42rem; letter-spacing: .12em; color: var(--accent-dim); text-transform: uppercase; display: block; transition: color .4s; }
+    .tip-title { font-family: var(--head); font-size: 1.3rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-bottom: .5rem; }
+    .tip-body { font-size: .9rem; color: rgba(232,240,255,.55); line-height: 1.7; }
+    .tip-body strong { color: var(--text); }
+
+
+    /* ═══════════════════════════════════════════
+       SECTION JOIN + FORMULAIRE
+    ═══════════════════════════════════════════ */
+    #join {
+      padding: 6rem 5vw; background: var(--bg);
+      display: grid; grid-template-columns: 1fr 400px;
+      gap: 4rem; align-items: center;
+    }
+    .join-big {
+      font-family: var(--head); font-weight: 600; text-transform: uppercase;
+      font-size: clamp(3rem, 7vw, 6.5rem); line-height: .88; letter-spacing: .03em;
+    }
+    .join-big span { color: var(--accent); transition: color .4s; }
+    .join-sub { font-size: 1rem; color: rgba(232,240,255,.5); line-height: 1.75; margin-top: 1.5rem; }
+
+    .hud-form {
+      border: 1px solid rgba(var(--accent-rgb), .15);
+      background: var(--accent-panel); padding: 2rem; position: relative;
+      transition: border-color .4s, background .4s;
+    }
+    .hud-form-title {
+      font-family: var(--mono); font-size: .6rem; letter-spacing: .2em;
+      color: var(--accent); margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: .6rem;
+      transition: color .4s;
+    }
+    .hud-form-title::before { content: '▶'; font-size: .45rem; }
+    .hud-field { margin-bottom: 1rem; }
+    .hud-field label {
+      font-family: var(--mono); font-size: .52rem; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent-dim); display: block; margin-bottom: .4rem;
+      transition: color .4s;
+    }
+    .hud-field input, .hud-field select {
+      width: 100%; padding: .65rem .9rem;
+      background: rgba(var(--accent-rgb), .04); border: 1px solid rgba(var(--accent-rgb), .15);
+      color: var(--text); font-family: var(--mono); font-size: .75rem;
+      outline: none; transition: border-color .2s, background .4s;
+    }
+    .hud-field input:focus, .hud-field select:focus { border-color: var(--accent); }
+    .hud-field select option { background: #0d0f14; }
+    .hud-field input.err, .hud-field select.err { border-color: var(--accent) !important; box-shadow: 0 0 8px rgba(var(--accent-rgb), .3); }
+    .hud-submit {
+      width: 100%; padding: .85rem;
+      background: var(--accent); color: #000; border: none; cursor: pointer;
+      font-family: var(--mono); font-size: .7rem; letter-spacing: .18em;
+      text-transform: uppercase; font-weight: 700; transition: background .2s;
+      margin-top: .5rem;
+    }
+    .hud-submit:hover { background: var(--accent2); }
+    .form-ok { display: none; text-align: center; padding: 1.5rem 0; }
+    .form-ok-icon { font-size: 2.5rem; margin-bottom: .8rem; }
+    .form-ok h3 { font-family: var(--head); font-size: 1.8rem; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; transition: color .4s; }
+    .form-ok p { font-family: var(--mono); font-size: .6rem; color: var(--accent-dim); letter-spacing: .1em; margin-top: .5rem; line-height: 1.8; transition: color .4s; }
+
+
+    /* ═══════════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════════ */
+    footer {
+      border-top: 1px solid rgba(var(--accent-rgb), .1);
+      padding: 1.5rem 5vw;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+      font-family: var(--mono); font-size: .55rem; color: var(--accent-dim);
+      transition: border-color .4s, color .4s;
+    }
+    .f-logo { font-family: var(--head); font-size: 1.4rem; color: var(--text); letter-spacing: .15em; }
+    .f-links { display: flex; gap: 2rem; }
+    .f-links a { color: var(--accent-dim); text-decoration: none; letter-spacing: .1em; transition: color .2s; }
+    .f-links a:hover { color: var(--accent); }
+
+
+    /* ═══════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════ */
+    @keyframes ticker   { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+    @keyframes sweep    { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }
+    @keyframes scanLine { 0% { top: -5% } 100% { top: 105% } }
+    @keyframes barPulse { 0%,100% { width: 72% } 50% { width: 88% } }
+    @keyframes dotBlink { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
+    @keyframes blink    { 0%,100% { opacity: 1 } 50% { opacity: 0 } }
+    @keyframes pingAnim { 0% { transform: translate(-50%,-50%) scale(1); opacity: .6 } 100% { transform: translate(-50%,-50%) scale(2.5); opacity: 0 } }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media(max-width:1024px) {
+      #hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .agent-slide { grid-template-columns: 1fr; }
+      .svc-grid { grid-template-columns: 1fr 1fr; }
+      #join { grid-template-columns: 1fr; }
+      .tips-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width:640px) {
+      .svc-grid { grid-template-columns: 1fr; }
+      .nav-links li:not(:last-child) { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     CURSEUR HUD
+═══════════════════════════════════════════ -->
+<div class="hud-cursor" id="cur"></div>
+<div class="hud-cursor-ring" id="ring"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     TICKER
+═══════════════════════════════════════════ -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span class="ticker-item">
+      KIZARU COACHING <span class="ticker-sep">·</span>
+      ASCENDANT+ <span class="ticker-sep">·</span>
+      PHOENIX MAIN <span class="ticker-sep">·</span>
+      WAYLAY MAIN <span class="ticker-sep">·</span>
+      10+ JOUEURS COACHÉS <span class="ticker-sep">·</span>
+      VALORANT EU <span class="ticker-sep">·</span>
+      VOD REVIEW <span class="ticker-sep">·</span>
+      SESSION LIVE <span class="ticker-sep">·</span>
+      RANK UP OR DIE TRYING <span class="ticker-sep">·</span>
+    </span>
+    <span class="ticker-item">
+      KIZARU COACHING <span class="ticker-sep">·</span>
+      ASCENDANT+ <span class="ticker-sep">·</span>
+      PHOENIX MAIN <span class="ticker-sep">·</span>
+      WAYLAY MAIN <span class="ticker-sep">·</span>
+      200+ JOUEURS COACHÉS <span class="ticker-sep">·</span>
+      VALORANT EU <span class="ticker-sep">·</span>
+      VOD REVIEW <span class="ticker-sep">·</span>
+      SESSION LIVE <span class="ticker-sep">·</span>
+      RANK UP OR DIE TRYING <span class="ticker-sep">·</span>
+    </span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     NAV
+═══════════════════════════════════════════ -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    KIZARU
+    <span class="nav-logo-slash">//</span>
+    <span class="nav-logo-sub">coaching.exe</span>
+  </a>
+
+  <div class="nav-hud">
+    <span>PING</span>
+    <div class="nav-hud-bar"></div>
+    <span class="status-val">32ms</span>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#tips">Tips</a></li>
+    <li><a href="#join" class="nav-cta">[ REJOINDRE ]</a></li>
+  </ul>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section id="hero">
+
+  <!-- Fond radar -->
+  <div class="hero-radar">
+    <div class="radar-ring" style="width:150px;height:150px;margin-left:-75px;margin-top:-75px"></div>
+    <div class="radar-ring" style="width:280px;height:280px;margin-left:-140px;margin-top:-140px"></div>
+    <div class="radar-ring" style="width:420px;height:420px;margin-left:-210px;margin-top:-210px"></div>
+    <div class="radar-ring" style="width:560px;height:560px;margin-left:-280px;margin-top:-280px"></div>
+    <div class="radar-ring" style="width:680px;height:680px;margin-left:-340px;margin-top:-340px"></div>
+    <div class="radar-cross"></div>
+    <div class="radar-cross v"></div>
+    <div class="radar-sweep"></div>
+  </div>
+  <div class="hero-grid-bg"></div>
+
+  <!-- Panneau gauche -->
+  <div class="hero-left">
+    <div class="status-bar">
+      <span class="status-dot"></span>
+      <span class="status-item"><span class="hud-label">STATUT</span> <span class="status-val">EN LIGNE</span></span>
+      <span class="status-item"><span class="hud-label">RÉGION</span> <span class="status-val">EU-WEST</span></span>
+      <span class="status-item"><span class="hud-label">SAISON</span> <span class="status-val">S2025</span></span>
+    </div>
+
+    <div class="hero-rank">COACHING // RANKED // ASCENDANT+</div>
+
+    <h1 class="hero-title">
+      <span class="ht-name">KIZARU</span>
+      <span class="ht-slash">// VALORANT</span>
+      <span class="ht-role">COACHING</span>
+    </h1>
+
+    <div class="hud-stats">
+      <div class="hud-stat"><div class="hs-val">200+</div><div class="hs-lbl">JOUEURS COACHÉS</div></div>
+      <div class="hud-stat"><div class="hs-val">ASC</div><div class="hs-lbl">RANG ACTUEL</div></div>
+      <div class="hud-stat"><div class="hs-val">92%</div><div class="hs-lbl">TAUX MONTÉE</div></div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#join" class="btn-hud">[ REJOINDRE ]</a>
+      <a href="#services" class="btn-hud-ghost">// SERVICES</a>
+    </div>
+  </div>
+
+  <!-- Panneau droit — Vidéo HUD -->
+  <div class="hero-right">
+    <div class="hud-video-panel">
+      <div class="hud-panel-title">KIZARU.COACHING // VIDEO FEED</div>
+
+      <div class="video-hud-wrapper" id="videoWrapper">
+        <!-- Coins HUD -->
+        <div class="video-overlay-corners">
+          <div class="hud-corner tl"></div>
+          <div class="hud-corner tr"></div>
+          <div class="hud-corner bl"></div>
+          <div class="hud-corner br"></div>
+        </div>
+
+        <!-- Overlay gradient -->
+        <div class="video-overlay"></div>
+
+        <!-- Placeholder (remplace par <video> quand tu as ton fichier) -->
+        <div class="video-placeholder" id="videoPlaceholder">
+          <div class="vp-icon">▶</div>
+          <div class="vp-label">
+            VIDÉO EN ATTENTE
+            <span>// place ton fichier video.mp4</span>
+            <span>// ou une URL YouTube embed</span>
+          </div>
+        </div>
+
+        <!--
+          POUR AJOUTER TA VIDÉO :
+          Option A — Fichier local (mp4 dans le même dossier) :
+          Remplace le bloc .video-placeholder par :
+
+          <video id="vid" preload="metadata" loop>
+            <source src="ta-video.mp4" type="video/mp4">
+          </video>
+
+          Option B — YouTube (iframe) :
+          Remplace le bloc .video-placeholder par :
+
+          <iframe
+            src="https://www.youtube.com/embed/TON_ID?autoplay=0&controls=1&rel=0&modestbranding=1"
+            style="width:100%;height:100%;border:none;position:absolute;inset:0"
+            allow="autoplay; fullscreen"
+            allowfullscreen>
+          </iframe>
+        -->
+
+        <!-- Contrôles custom (actifs si vidéo locale) -->
+        <div class="video-controls" id="videoControls">
+          <button class="vc-btn" id="vcPlay">▶ PLAY</button>
+          <div class="vc-progress" id="vcProgress">
+            <div class="vc-bar" id="vcBar"></div>
+          </div>
+          <span class="vc-label" id="vcTime">00:00</span>
+          <button class="vc-btn" id="vcMute">🔇</button>
+          <button class="vc-btn" id="vcFullscreen">⛶ FULL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log match -->
+    <div class="hud-log">
+      <div class="hud-panel-title" style="margin-bottom:.8rem">MATCH LOG</div>
+      <div class="log-line"><span class="ts">[12:34]</span><span class="ev kill">KIZARU eliminated ghosty#1337</span></div>
+      <div class="log-line"><span class="ts">[12:41]</span><span class="ev">KIZARU planted spike on B</span></div>
+      <div class="log-line"><span class="ts">[12:58]</span><span class="ev kill">KIZARU eliminated nxght#eu</span></div>
+      <div class="log-line"><span class="ts">[13:10]</span><span class="ev win">ROUND WON — Score 7-3</span></div>
+      <div class="log-line"><span class="ts">[13:11]</span><span class="ev">█<span class="log-cursor">_</span></span></div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     AGENTS
+═══════════════════════════════════════════ -->
+<section id="agents" class="section-hud-border">
+  <div style="padding:5rem 5vw">
+
+    <div class="agents-header reveal">
+      <div>
+        <div class="s-tag">AGENT SELECT</div>
+        <div class="s-title">Mes mains</div>
+      </div>
+    </div>
+
+    <div class="slider-outer reveal">
+      <div class="slider-track" id="track">
+
+        <!-- ── AGENT 0 : PHOENIX ── -->
+        <div class="agent-slide">
+          <div class="agent-frame">
+            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+            <div class="agent-ph phoenix-bg">
+              <div class="agent-scan-line"></div>
+              <div class="agent-frame-label">AGENT // PHX-01</div>
+              <div class="agent-hp">
+                <div class="hud-label" style="margin-bottom:.3rem">HP 100/100</div>
+                <div class="agent-hp-bar"></div>
+              </div>
+              <div class="agent-hud-info">
+                <span>DUELIST</span><span>K/D 2.4</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-data">
+            <div class="agent-codename">AGENT_01 // PHOENIX</div>
+            <div class="agent-name-big red">PHOENIX</div>
+            <div class="agent-stats-grid">
+              <div class="ast"><div class="ast-label">AGGRESSION</div><div class="ast-val">9.2</div><div class="ast-bar"><div class="ast-fill" style="width:92%"></div></div></div>
+              <div class="ast"><div class="ast-label">SUSTAIN</div><div class="ast-val">8.1</div><div class="ast-bar"><div class="ast-fill" style="width:81%"></div></div></div>
+              <div class="ast"><div class="ast-label">UTILITY</div><div class="ast-val">7.4</div><div class="ast-bar"><div class="ast-fill" style="width:74%"></div></div></div>
+            </div>
+            <p class="s-sub" style="margin-bottom:1.5rem">Phoenix c'est l'agent pour ceux qui veulent <strong>prendre les duels</strong> et pas juste les subir. Son kit lui permet de se soigner <em>en fraggant</em> — ce qui est globalement la meilleure façon de se soigner. Son ultime est un get-out-of-jail-free card scandaleusement sous-utilisé.</p>
+            <div class="agent-tip-hud">
+              <p><strong>Astuce :</strong> Sa flash en virage ? La majorité la balance au sol. Moi je l'envoie en cloche à hauteur de tête — l'ennemi a 0,3 seconde pour réagir. Il le fait pas. Ça marche à chaque fois. Enfin, presque.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── AGENT 1 : WAYLAY ── -->
+        <div class="agent-slide">
+          <div class="agent-frame">
+            <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+            <div class="agent-ph waylay-bg">
+              <div class="agent-scan-line" style="animation-delay:-1.5s;background:linear-gradient(to right,transparent,#6677ff,transparent)"></div>
+              <div class="agent-frame-label">AGENT // WLY-02</div>
+              <div class="agent-hp">
+                <div class="hud-label" style="margin-bottom:.3rem">HP 100/100</div>
+                <div class="agent-hp-bar waylay-hp"></div>
+              </div>
+              <div class="agent-hud-info">
+                <span>DUELIST</span><span>K/D 2.8</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="agent-data">
+            <div class="agent-codename">AGENT_02 // WAYLAY</div>
+            <div class="agent-name-big blue">WAYLAY</div>
+            <div class="agent-stats-grid">
+              <div class="ast"><div class="ast-label">MOBILITÉ</div><div class="ast-val">9.8</div><div class="ast-bar"><div class="ast-fill blue" style="width:98%"></div></div></div>
+              <div class="ast"><div class="ast-label">CHAOS</div><div class="ast-val">8.7</div><div class="ast-bar"><div class="ast-fill blue" style="width:87%"></div></div></div>
+              <div class="ast"><div class="ast-label">CONTRÔLE</div><div class="ast-val">7.0</div><div class="ast-bar"><div class="ast-fill blue" style="width:70%"></div></div></div>
+            </div>
+            <p class="s-sub" style="margin-bottom:1.5rem">Waylay c'est la réponse à <em>"Et si je courais plus vite que les balles ?"</em> Sa foudre oblige les ennemis à se repositionner — et toi tu exploites <strong>exactement cette fenêtre</strong> pour entrer. C'est de la physique quantique appliquée à planter un Operator en B-site.</p>
+            <div class="agent-tip-hud" style="border-color:rgba(102,119,255,.3)">
+              <p><strong>Astuce :</strong> Son dash c'est PAS pour fuir. Utilise-le pour <strong>entrer en duel là où personne t'attend</strong>. Les mecs qui s'en servent pour retraiter ont raté le tutoriel. Sois assez fou pour passer l'angle que tout le monde ignore.</p>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /slider-track -->
+
+      <div class="slider-controls">
+        <button class="s-btn" id="prev">←</button>
+        <button class="s-btn" id="next">→</button>
+        <div class="s-dots">
+          <div class="s-dot on" data-i="0"></div>
+          <div class="s-dot" data-i="1"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     SERVICES
+═══════════════════════════════════════════ -->
+<section id="services" class="section-hud-border">
+  <div style="padding:5rem 5vw">
+    <div class="reveal">
+      <div class="s-tag">SERVICES DISPONIBLES</div>
+      <div class="s-title">Les offres</div>
+      <p class="s-sub">Du coaching adapté à tous les niveaux — parce qu'un Iron et un Gold ont des problèmes totalement différents (même si les deux pensent que c'est la faute de leurs mates).</p>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card reveal"><div class="svc-num">SVC_01</div><div class="svc-icon">🎥</div><div class="svc-title">VOD Review</div><p class="svc-desc">J'analyse tes replays et te dis exactement où tu perds tes duels — position, timing, aim, tout. Parfois douloureux. Toujours nécessaire.</p></div>
+      <div class="svc-card reveal"><div class="svc-num">SVC_02</div><div class="svc-icon">🎮</div><div class="svc-title">Session Live</div><p class="svc-desc">On joue ensemble ou je te regarde en temps réel. Feedback instantané. Tu vas mourir différemment — et apprendre de chaque mort.</p></div>
+      <div class="svc-card reveal"><div class="svc-num">SVC_03</div><div class="svc-icon">🧠</div><div class="svc-title">Game Sense</div><p class="svc-desc">L'aim c'est 30% du problème. Le reste : quand push, quand attendre, où regarder. Le vrai truc qui fait monter en ranked.</p></div>
+      <div class="svc-card reveal"><div class="svc-num">SVC_04</div><div class="svc-icon">📈</div><div class="svc-title">Suivi Mensuel</div><p class="svc-desc">Un plan sur 4 semaines. Stats trackées, sessions régulières. Je te rappelle que l'Aim Lab chaque jour c'est pas optionnel.</p></div>
+      <div class="svc-card reveal"><div class="svc-num">SVC_05</div><div class="svc-icon">🔫</div><div class="svc-title">Aim Training</div><p class="svc-desc">Routines sur mesure selon ton agent. L'aim d'un Waylay c'est pas le même que celui d'un Jett. On optimise point par point.</p></div>
+      <div class="svc-card reveal"><div class="svc-num">SVC_06</div><div class="svc-icon">🗺️</div><div class="svc-title">Lineups</div><p class="svc-desc">Bibliothèque de lineups testés en ranked. Pour Phoenix et Waylay en particulier — des setups qui surprennent même les Plat+.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     TIPS
+═══════════════════════════════════════════ -->
+<section id="tips" class="section-hud-border">
+  <div style="padding:5rem 5vw">
+    <div class="reveal">
+      <div class="s-tag">INTEL GRATUIT</div>
+      <div class="s-title">Tips du coach</div>
+      <p class="s-sub">Un avant-goût de l'espace membres. Ces tips t'ont coûté 0€ — les suivants valent bien plus.</p>
+    </div>
+    <div class="tips-grid">
+      <div class="tip-card reveal">
+        <div class="tip-rank-box"><span class="tip-rank-icon">🟢</span><span class="tip-rank-label">TOUS RANGS</span></div>
+        <div><div class="tip-title">Stop le peeking large</div><p class="tip-body"><strong>90% des morts évitables</strong> viennent d'un wide peek mal timé. Colle les murs, réduis ta hitbox exposée, peek en crouch sur les angles longs.</p></div>
+      </div>
+      <div class="tip-card reveal">
+        <div class="tip-rank-box"><span class="tip-rank-icon">🔵</span><span class="tip-rank-label">PLATINE+</span></div>
+        <div><div class="tip-title">Micro-flash Phoenix</div><p class="tip-body">Lance ta flash contre un mur latéral à angle très fermé pour qu'elle bounce instantanément. <strong>Durée d'aveuglement max, exposition min.</strong></p></div>
+      </div>
+      <div class="tip-card reveal">
+        <div class="tip-rank-box"><span class="tip-rank-icon">🟣</span><span class="tip-rank-label">DIAMANT+</span></div>
+        <div><div class="tip-title">Waylay — dash timing</div><p class="tip-body">Dash <em>après</em> avoir amorcé ton peek, pas avant. Ça <strong>décale le moment où ta hitbox apparaît</strong>. Un demi-tour de réaction gagné.</p></div>
+      </div>
+      <div class="tip-card reveal">
+        <div class="tip-rank-box"><span class="tip-rank-icon">⭐</span><span class="tip-rank-label">PRO TIP</span></div>
+        <div><div class="tip-title">Mini-map > Instinct</div><p class="tip-body">Ton instinct dit "rush". La mini-map dit "3 ennemis non spottés depuis 20s". <strong>Fais confiance à la mini-map.</strong> En Ascendant, l'instinct c'est une tombe.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     JOIN
+═══════════════════════════════════════════ -->
+<section id="join" class="section-hud-border">
+  <div class="join-big reveal">
+    <span>PRÊT À</span><br>
+    <span>RANK UP</span><br>
+    <span>?</span>
+    <p class="join-sub">Rejoins la communauté Kizaru. Tips, lineups, VOD reviews et un Discord où les gens sont là pour progresser — et se chambrer avec bienveillance.</p>
+  </div>
+
+  <div class="hud-form reveal" id="joinForm">
+    <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+    <div class="hud-form-title">INITIALISATION DOSSIER JOUEUR</div>
+    <div class="hud-field"><label>Pseudo Valorant</label><input type="text" id="fPseudo" placeholder="Kizaru#EUW"/></div>
+    <div class="hud-field"><label>Discord</label><input type="text" id="fDiscord" placeholder="kizaru"/></div>
+    <div class="hud-field"><label>Rang actuel</label>
+      <select id="fRank">
+        <option value="">— SELECT RANK —</option>
+        <option>Iron</option><option>Bronze</option><option>Silver</option>
+        <option>Gold</option><option>Platine</option><option>Diamant</option>
+        <option>Ascendant</option><option>Immortel</option>
+      </select>
+    </div>
+    <div class="hud-field"><label>Objectif</label>
+      <select id="fGoal">
+        <option value="">— OBJECTIF —</option>
+        <option>+1 rang</option><option>+2 rangs</option>
+        <option>Atteindre Platine</option><option>Atteindre Diamant</option>
+        <option>Atteindre Ascendant</option><option>Devenir Immortel (ok ok)</option>
+      </select>
+    </div>
+    <button class="hud-submit" id="fSubmit">[ ENVOYER DEMANDE ]</button>
+    <div class="form-ok" id="fOk">
+      <div class="form-ok-icon">⚡</div>
+      <h3>DOSSIER REÇU</h3>
+      <p>CONNEXION ÉTABLIE // RÉPONSE SOUS 24H<br>EN ATTENDANT // CHECK TA MINI-MAP</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer>
+  <div class="f-logo">KIZARU</div>
+  <span>© 2025 KIZARU COACHING // TOUS DROITS RÉSERVÉS // EU-WEST</span>
+  <div class="f-links">
+    <a href="#">DISCORD</a>
+    <a href="#">TWITTER</a>
+    <a href="#">TWITCH</a>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════════════ -->
+<script>
+  /* ── CURSEUR ── */
+  const cur  = document.getElementById('cur');
+  const ring = document.getElementById('ring');
+  document.addEventListener('mousemove', e => {
+    cur.style.left   = e.clientX + 'px';
+    cur.style.top    = e.clientY + 'px';
+    ring.style.left  = e.clientX + 'px';
+    ring.style.top   = e.clientY + 'px';
+  });
+
+
+  /* ── SLIDER + THÈME DYNAMIQUE ── */
+  const AGENTS = ['phoenix', 'waylay']; // correspond à l'ordre des slides
+  let idx = 0;
+  const track  = document.getElementById('track');
+  const slides = document.querySelectorAll('.agent-slide');
+  const dots   = document.querySelectorAll('.s-dot');
+  let timer;
+
+  function applyTheme(agentIdx) {
+    document.documentElement.classList.toggle('waylay', agentIdx === 1);
+  }
+
+  function goTo(n) {
+    idx = ((n % slides.length) + slides.length) % slides.length;
+    track.style.transform = `translateX(-${idx * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+    applyTheme(idx);
+  }
+
+  function start() { timer = setInterval(() => goTo(idx + 1), 7000); }
+  function stop()  { clearInterval(timer); }
+
+  document.getElementById('prev').onclick = () => { stop(); goTo(idx - 1); start(); };
+  document.getElementById('next').onclick = () => { stop(); goTo(idx + 1); start(); };
+  dots.forEach(d => d.onclick = () => { stop(); goTo(+d.dataset.i); start(); });
+  start();
+
+
+  /* ── CONTRÔLES VIDÉO (si vidéo locale présente) ── */
+  const vid         = document.getElementById('vid');
+  const vcPlay      = document.getElementById('vcPlay');
+  const vcMute      = document.getElementById('vcMute');
+  const vcBar       = document.getElementById('vcBar');
+  const vcTime      = document.getElementById('vcTime');
+  const vcProgress  = document.getElementById('vcProgress');
+  const vcFullscreen = document.getElementById('vcFullscreen');
+  const videoWrapper = document.getElementById('videoWrapper');
+
+  if (vid) {
+    // Lecture / pause
+    vcPlay.onclick = () => {
+      if (vid.paused) { vid.play(); vcPlay.textContent = '⏸ PAUSE'; }
+      else            { vid.pause(); vcPlay.textContent = '▶ PLAY'; }
+    };
+
+    // Mute
+    vcMute.onclick = () => {
+      vid.muted = !vid.muted;
+      vcMute.textContent = vid.muted ? '🔊' : '🔇';
+    };
+
+    // Progression
+    vid.addEventListener('timeupdate', () => {
+      if (!vid.duration) return;
+      const pct = (vid.currentTime / vid.duration) * 100;
+      vcBar.style.width = pct + '%';
+      const m = Math.floor(vid.currentTime / 60).toString().padStart(2,'0');
+      const s = Math.floor(vid.currentTime % 60).toString().padStart(2,'0');
+      vcTime.textContent = `${m}:${s}`;
+    });
+
+    // Seek
+    vcProgress.onclick = e => {
+      const rect = vcProgress.getBoundingClientRect();
+      vid.currentTime = ((e.clientX - rect.left) / rect.width) * vid.duration;
+    };
+
+    // Plein écran
+    vcFullscreen.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else videoWrapper.requestFullscreen();
+    };
+  }
+
+  // Plein écran pour iframe YouTube (si pas de vidéo native)
+  if (!vid) {
+    if (vcFullscreen) vcFullscreen.onclick = () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else videoWrapper.requestFullscreen();
+    };
+    // Cache les contrôles inutiles si iframe
+    if (vcPlay)  vcPlay.style.display  = 'none';
+    if (vcMute)  vcMute.style.display  = 'none';
+    if (vcProgress) vcProgress.style.display = 'none';
+    if (vcTime)  vcTime.style.display  = 'none';
+  }
+
+
+  /* ── REVEAL AU SCROLL ── */
+  const ro = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('in'), i * 80);
+        ro.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+
+  /* ── FORMULAIRE ── */
+  document.getElementById('fSubmit').addEventListener('click', () => {
+    const p = document.getElementById('fPseudo');
+    const d = document.getElementById('fDiscord');
+    const r = document.getElementById('fRank');
+    let ok = true;
+    [p, d, r].forEach(el => {
+      if (!el.value.trim()) { el.classList.add('err'); ok = false; }
+      else el.classList.remove('err');
+    });
+    if (!ok) return;
+    document.querySelector('.hud-form-title').style.display = 'none';
+    document.querySelectorAll('.hud-field').forEach(f => f.style.display = 'none');
+    document.getElementById('fSubmit').style.display = 'none';
+    document.getElementById('fOk').style.display = 'block';
+  });
+  ['fPseudo','fDiscord','fRank'].forEach(id => {
+    document.getElementById(id).addEventListener('focus', function() { this.classList.remove('err'); });
+  });
+
+
+  /* ── NAV SCROLL HIGHLIGHT ── */
+  const secs = document.querySelectorAll('section[id]');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    secs.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+  }, { passive: true });
+</script>
+
+</body>
+</html>
